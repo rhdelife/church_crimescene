@@ -207,7 +207,8 @@ function renderDetail(contactId) {
 }
 
 document.querySelectorAll(".seg").forEach((btn) => {
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
     filter = btn.dataset.filter;
     document.querySelectorAll(".seg").forEach((b) => b.classList.toggle("seg-active", b === btn));
     renderRecents();
@@ -215,31 +216,41 @@ document.querySelectorAll(".seg").forEach((btn) => {
 });
 
 document.querySelectorAll(".tabbar button").forEach((btn) => {
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
     currentTab = btn.dataset.tab;
     document.querySelectorAll(".tabbar button").forEach((b) => b.classList.toggle("tab-active", b === btn));
     showScreen(`screen-${currentTab}`);
   });
 });
 
-document.getElementById("detail-back").addEventListener("click", () => {
+document.getElementById("detail-back").addEventListener("click", (e) => {
+  e.preventDefault();
   showScreen(currentTab === "contacts" ? "screen-contacts" : "screen-recents");
 });
 
-document.body.addEventListener("click", (e) => {
-  const open = e.target.closest("[data-open]");
-  if (open) renderDetail(open.dataset.open);
-});
+document.addEventListener(
+  "click",
+  (e) => {
+    const open = e.target.closest("[data-open]");
+    if (!open) return;
+    e.preventDefault();
+    renderDetail(open.dataset.open);
+  },
+  true
+);
 
 let dial = "";
 document.querySelectorAll(".keys button").forEach((btn) => {
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
     dial += btn.dataset.key;
     document.getElementById("dial-display").textContent = dial;
   });
 });
 
-document.getElementById("dial-delete").addEventListener("click", () => {
+document.getElementById("dial-delete").addEventListener("click", (e) => {
+  e.preventDefault();
   dial = dial.slice(0, -1);
   document.getElementById("dial-display").textContent = dial;
 });
@@ -248,11 +259,14 @@ if (location.protocol !== "file:" && "serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
 
-const isPhone =
-  location.protocol === "file:" ||
-  /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
-  window.matchMedia("(pointer: coarse)").matches;
-if (isPhone) document.documentElement.classList.add("native-app");
+document.documentElement.classList.add(
+  /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    window.matchMedia("(max-width: 900px)").matches ||
+    window.matchMedia("(pointer: coarse)").matches ||
+    location.protocol === "file:"
+    ? "native-app"
+    : "desktop-app"
+);
 
 renderRecents();
 renderContacts();
