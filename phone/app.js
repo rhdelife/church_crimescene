@@ -244,9 +244,15 @@ document.getElementById("dial-delete").addEventListener("click", () => {
   document.getElementById("dial-display").textContent = dial;
 });
 
-if ("serviceWorker" in navigator) {
+if (location.protocol !== "file:" && "serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
+
+const isPhone =
+  location.protocol === "file:" ||
+  /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+  window.matchMedia("(pointer: coarse)").matches;
+if (isPhone) document.documentElement.classList.add("native-app");
 
 renderRecents();
 renderContacts();
