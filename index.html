@@ -58,7 +58,7 @@
       padding: max(8px, env(safe-area-inset-top, 8px)) 12px max(10px, env(safe-area-inset-bottom, 10px));
       overflow: hidden;
     }
-    .evidence { color: #9a9a9a; font-size: 12px; letter-spacing: .04em; flex-shrink: 0; }
+    .evidence { display: none; }
     .phone-slot {
       width: var(--phone-w);
       height: calc(var(--phone-w) * 844 / 390);
@@ -434,9 +434,6 @@
     html.is-device .composer { padding-bottom: max(12px, calc(env(safe-area-inset-bottom, 8px) + 8px)); }
     html.is-device .home-bar { height: max(36px, calc(18px + env(safe-area-inset-bottom, 16px))); }
     html.is-device .home-bar::after { bottom: max(8px, calc(env(safe-area-inset-bottom, 8px) * .35 + 6px)); }
-    html.is-device .gm {
-      position: fixed; top: max(8px, env(safe-area-inset-top, 8px)); right: 10px; z-index: 30; opacity: .55; padding: 7px 10px;
-    }
     html.is-device .dock { margin-bottom: max(14px, calc(env(safe-area-inset-bottom, 10px) + 8px)); }
   </style>
 </head>
@@ -453,7 +450,7 @@
           <div class="sb"><span>14:47</span><div class="sb-r"><i class="sig"></i><i class="bat"></i></div></div>
           <div class="lock-main">
             <div class="lock-clock">14:47</div>
-            <div class="lock-date">8월 20일 일요일</div>
+            <div class="lock-date" id="lock-date">8월 20일 일요일</div>
             <div class="lock-unlock">
               <div class="lock-ico"></div>
               화면을 눌러 잠금 해제
@@ -603,7 +600,6 @@
       </div>
     </div>
     </div>
-    <button class="gm" type="button" id="gm-btn">진행자용 정보 보기</button>
   </div>
 
   <div class="modal" id="gm">
@@ -912,8 +908,23 @@
       document.getElementById("kb").classList.remove("on");
       document.getElementById("composer").classList.remove("kb-on");
     });
-    document.getElementById("gm-btn").onclick = () => document.getElementById("gm").classList.add("on");
     document.getElementById("gm-close").onclick = () => document.getElementById("gm").classList.remove("on");
+    (function secretGm() {
+      var n = 0, t = 0;
+      document.getElementById("lock-date").addEventListener("click", function (e) {
+        e.stopPropagation();
+        var now = Date.now();
+        n = now - t > 2500 ? 1 : n + 1;
+        t = now;
+        if (n >= 7) {
+          n = 0;
+          document.getElementById("gm").classList.add("on");
+        }
+      });
+      if (/[?&#]gm\b/.test(location.search + location.hash)) {
+        document.getElementById("gm").classList.add("on");
+      }
+    })();
 
     (function fitPhone() {
       function apply() {
