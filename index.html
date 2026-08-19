@@ -3,53 +3,904 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="마카오톡" />
+  <meta name="theme-color" content="#000000" />
   <meta name="format-detection" content="telephone=no" />
-  <title>박도현 휴대폰</title>
+  <title>마카오톡</title>
+  <script>
+    (function () {
+      var ua = navigator.userAgent || "";
+      var mobile = /iPhone|iPad|iPod|Android|Mobile|Samsung|SM-|Pixel/i.test(ua)
+        || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches)
+        || Math.min(screen.width, screen.height) <= 820;
+      if (mobile) document.documentElement.classList.add("is-device");
+    })();
+  </script>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --kakao: #fee500;
+      --chat-bg: #b2c7d9;
+      --badge: #ff3b30;
+      --muted: #8e8e93;
+      --line: #eee;
+      --app-h: 100dvh;
+      --phone-w: min(390px, calc(100vw - 24px), calc((var(--app-h) - 76px) * 390 / 844));
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      height: var(--app-h, 100dvh);
+      overflow: hidden;
+    }
     body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-      background: #111;
-      color: #f5f5f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: radial-gradient(120% 80% at 50% 20%, #2a2a2e 0%, #111 55%, #0a0a0a 100%);
+      color: #111;
       display: grid;
       place-items: center;
-      padding: 28px 20px;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      overscroll-behavior: none;
     }
-    main {
-      width: min(420px, 100%);
-    }
-    h1 { font-size: 28px; margin: 0 0 8px; }
-    p { color: #b0b0b0; line-height: 1.5; margin: 0 0 22px; }
-    a, button {
-      display: block;
+    button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       width: 100%;
-      text-align: center;
-      text-decoration: none;
-      border: 0;
-      border-radius: 14px;
-      padding: 16px;
-      font-size: 17px;
-      font-weight: 600;
-      margin-bottom: 10px;
-      font-family: inherit;
+      height: 100%;
+      max-height: var(--app-h, 100dvh);
+      padding: max(8px, env(safe-area-inset-top, 8px)) 12px max(10px, env(safe-area-inset-bottom, 10px));
+      overflow: hidden;
     }
-    .primary { background: #34c759; color: #fff; }
-    .secondary { background: #2c2c2e; color: #fff; }
-    ol { color: #b0b0b0; padding-left: 20px; line-height: 1.6; }
+    .evidence { color: #9a9a9a; font-size: 12px; letter-spacing: .04em; flex-shrink: 0; }
+    .phone-slot {
+      width: var(--phone-w);
+      height: calc(var(--phone-w) * 844 / 390);
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .phone-slot::before,
+    .phone-slot::after {
+      content: "";
+      position: absolute;
+      background: #2c2c2e;
+      border-radius: 2px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .phone-slot::before {
+      left: -3px;
+      top: 18%;
+      width: 4px;
+      height: 11%;
+      box-shadow: 0 62px 0 0 #2c2c2e;
+    }
+    .phone-slot::after {
+      right: -3px;
+      top: 24%;
+      width: 4px;
+      height: 8.5%;
+    }
+    .phone {
+      width: 100%;
+      height: 100%;
+      background: #1c1c1e;
+      border-radius: calc(var(--phone-w) * 54 / 390);
+      padding: calc(var(--phone-w) * 11 / 390);
+      box-shadow:
+        0 0 0 1px #3a3a3c,
+        0 18px 50px rgba(0,0,0,.55),
+        inset 0 0 0 1px rgba(255,255,255,.14);
+      overflow: hidden;
+    }
+    .screen {
+      position: relative;
+      height: 100%;
+      border-radius: calc(var(--phone-w) * 44 / 390);
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .island {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      width: 118px; height: 34px; background: #000; border-radius: 20px; z-index: 8; pointer-events: none;
+    }
+    .sb {
+      height: 52px; padding: 14px 22px 0; display: flex; justify-content: space-between;
+      font-size: 15px; font-weight: 650; color: #fff; pointer-events: none; z-index: 7;
+    }
+    .sb.dark { color: #111; }
+    .sb-r { display: flex; gap: 6px; align-items: center; }
+    .sig { width: 16px; height: 10px; background: linear-gradient(currentColor,currentColor) 0 100%/2.5px 3px no-repeat, linear-gradient(currentColor,currentColor) 4.5px 100%/2.5px 5px no-repeat, linear-gradient(currentColor,currentColor) 9px 100%/2.5px 7px no-repeat, linear-gradient(currentColor,currentColor) 13.5px 100%/2.5px 10px no-repeat; }
+    .bat { width: 22px; height: 10px; border: 1.4px solid currentColor; border-radius: 2px; position: relative; }
+    .bat::before { content: ""; position: absolute; inset: 1px 6px 1px 1px; background: currentColor; }
+    .home-bar {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 24px;
+      z-index: 26;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .home-bar::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 7px;
+      transform: translateX(-50%);
+      width: 128px;
+      height: 5px;
+      background: #111;
+      border-radius: 4px;
+      opacity: .38;
+    }
+    .screen.light-home .home-bar::after {
+      background: #fff;
+      opacity: .9;
+    }
+
+    .view { display: none !important; flex-direction: column; min-height: 0; height: 100%; flex: 1; overflow: hidden; pointer-events: none; }
+    .view.on { display: flex !important; pointer-events: auto; }
+
+    .lock {
+      background: linear-gradient(180deg, #3d4856 0%, #b09a85 100%);
+      color: #fff;
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+    }
+    .lock .sb { color: #fff; }
+    .lock-main { flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 78px; }
+    .lock-clock { font-size: 84px; font-weight: 650; letter-spacing: -2px; line-height: 1; }
+    .lock-date { margin-top: 8px; font-size: 20px; font-weight: 500; }
+    .lock-unlock { margin-top: auto; margin-bottom: 48px; text-align: center; color: rgba(255,255,255,.88); font-size: 14px; }
+    .lock-ico { width: 22px; height: 22px; margin: 0 auto 8px; border: 2px solid #fee500; border-radius: 6px; position: relative; }
+    .lock-ico::after { content: ""; position: absolute; left: 5px; right: 5px; top: -8px; height: 10px; border: 2px solid #fee500; border-bottom: 0; border-radius: 10px 10px 0 0; }
+
+    .app-head { padding: 8px 16px 10px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .app-head h1 { font-size: 28px; font-weight: 800; }
+    .app-head .icons {
+      display: inline-flex; align-items: center; justify-content: center; gap: 16px;
+      min-width: 44px; min-height: 44px; font-size: 20px; color: #222; background: none; border: 0;
+    }
+    .search {
+      margin: 0 16px 10px; background: #f1f1f1; border-radius: 10px; padding: 9px 12px; color: #9a9a9a; font-size: 15px;
+      flex-shrink: 0;
+    }
+    .list {
+      flex: 1 1 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      min-height: 0;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    .chat-row, .friend-row {
+      width: 100%; border: 0; background: #fff; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto;
+      gap: 10px; align-items: center; padding: 10px 16px; text-align: left; min-height: 68px;
+      touch-action: pan-y;
+    }
+    .chat-row > span:nth-child(2), .friend-row > span:nth-child(2) { min-width: 0; }
+    .av {
+      width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 22px;
+    }
+    .av.round { border-radius: 50%; background:
+      linear-gradient(180deg, #7eb6e8 0%, #b9d8f2 42%, #eef4c9 42%, #eef4c9 100%);
+      position: relative; overflow: hidden; font-size: 0; color: transparent;
+    }
+    .av.round::after {
+      content: ""; position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+      width: 10px; height: 22px; background: #f4f7fb; border-radius: 3px 3px 0 0;
+      box-shadow: 0 -10px 0 -2px #dce7f2;
+    }
+    .nm { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .prev { font-size: 13px; color: #8b8b8b; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .meta { text-align: right; }
+    .dt { font-size: 12px; color: #b0b0b0; }
+    .badge {
+      display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
+      background: var(--badge); color: #fff; border-radius: 99px; font-size: 11px; font-weight: 700; margin-top: 4px;
+    }
+    .pin { color: var(--badge); font-size: 11px; margin-right: 2px; }
+
+    .tabbar {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 1px solid #eee;
+      padding: 6px 0 22px; background: #fff; z-index: 5;
+      flex-shrink: 0;
+    }
+    .tabbar button {
+      border: 0; background: none; color: #b4b4b4; font-size: 10px;
+      min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative;
+    }
+    .tabbar button.on { color: #191919; }
+    .tabbar .t-badge {
+      position: absolute; top: 4px; left: 58%; min-width: 16px; height: 16px; padding: 0 4px;
+      background: var(--badge); color: #fff; border-radius: 99px; font-size: 10px; font-weight: 700; display: grid; place-items: center;
+    }
+    .ico { font-size: 22px; line-height: 1; }
+
+    .room { background: var(--chat-bg); }
+    .room-head {
+      background: #fff; padding: 6px 10px 8px; display: grid; grid-template-columns: 72px 1fr 72px; align-items: center;
+      flex-shrink: 0;
+    }
+    .back { border: 0; background: none; font-size: 18px; text-align: left; font-weight: 600; min-height: 44px; }
+    .room-name { text-align: center; font-weight: 800; font-size: 17px; }
+    .room-tools { text-align: right; font-size: 18px; }
+    .msgs {
+      flex: 1 1 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      min-height: 0;
+      padding: 12px 12px 8px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    .day {
+      width: max-content; margin: 8px auto 14px; background: rgba(0,0,0,.18); color: #fff;
+      border-radius: 99px; padding: 5px 10px; font-size: 11px;
+    }
+    .bubble-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-end; }
+    .bubble-row.me { justify-content: flex-end; }
+    .who { font-size: 12px; color: #3b3b3b; margin: 0 0 4px 46px; }
+    .b {
+      max-width: 72%; padding: 8px 11px; border-radius: 14px; font-size: 15px; line-height: 1.4; background: #fff;
+      word-break: break-word; position: relative;
+    }
+    .me .b { background: var(--kakao); }
+    .tm { font-size: 10px; color: #5a6570; align-self: flex-end; margin-bottom: 2px; white-space: nowrap; }
+    .react {
+      display: inline-block; margin-top: 4px; background: #fff; border-radius: 99px;
+      padding: 1px 6px; font-size: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    }
+    .draft-tag { color: #4c6ef5; font-size: 12px; font-weight: 700; margin-right: 4px; }
+    .file {
+      display: flex; gap: 8px; align-items: center; background: #fff; border-radius: 12px; padding: 10px; min-width: 0; max-width: 100%;
+    }
+    .file-ico { width: 34px; height: 34px; border-radius: 8px; background: #1d6f42; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+    .file b { display: block; font-size: 13px; }
+    .file span { font-size: 11px; color: #888; }
+    .composer {
+      background: #fff; display: flex; align-items: center; gap: 6px;
+      padding: 8px 10px 22px;
+      flex-shrink: 0;
+    }
+    .composer.kb-on { padding-bottom: 6px; }
+    .plus { border: 0; background: none; font-size: 22px; width: 36px; min-height: 40px; }
+    .inp { flex: 1; background: #f4f4f4; border: 0; border-radius: 20px; padding: 9px 36px 9px 14px; font-size: 16px; color: #999; position: relative; }
+    .inp.filled { color: #111; font-size: 15px; line-height: 1.35; }
+    .inp.filled::after {
+      content: ""; display: inline-block; width: 1.5px; height: 16px; background: #3478f6;
+      margin-left: 1px; vertical-align: -2px; animation: caret 1s steps(1) infinite;
+    }
+    @keyframes caret { 50% { opacity: 0; } }
+    .emo { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 18px; color: #888; pointer-events: none; }
+    .send { width: 36px; height: 36px; min-width: 36px; border: 0; border-radius: 50%; background: #ddd; color: #666; font-size: 16px; }
+    .send.on { background: var(--kakao); color: #111; }
+    .kb { display: none; background: #d0d3d9; padding: 4px 3px 8px; flex-shrink: 0; }
+    .kb.on { display: block; }
+    .kb-suggest { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; margin: 0 2px 4px; }
+    .kb-suggest span { background: #eceff3; text-align: center; padding: 5px 0; font-size: 13px; color: #222; }
+    .kb-row { display: flex; justify-content: center; gap: 4px; margin-bottom: 5px; padding: 0 2px; }
+    .kb-key {
+      flex: 1; height: 34px; max-width: 34px; border: 0; border-radius: 5px; background: #fff;
+      font-size: 14px; box-shadow: 0 1px 0 rgba(0,0,0,.18);
+    }
+    .kb-key.wide { max-width: 44px; font-size: 12px; background: #adb3bc; }
+    .kb-key.space { max-width: none; flex: 4.2; }
+
+    .friends-sec { font-size: 12px; color: #888; padding: 12px 16px 6px; font-weight: 700; }
+    .more-item { width: 100%; border: 0; background: #fff; border-bottom: 1px solid #f2f2f2; padding: 16px; text-align: left; font-size: 16px; min-height: 52px; }
+
+    .home-apps {
+      flex: 1; background:
+        radial-gradient(120% 80% at 20% 0%, rgba(255,180,120,.35), transparent 50%),
+        linear-gradient(180deg, #3a4a5c 0%, #8a7a6c 55%, #6a5a4e 100%);
+      padding: 80px 18px 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 6px; align-content: start;
+    }
+    .app-ico { border: 0; background: none; color: #fff; font-size: 11px; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,.35); min-height: 84px; }
+
+    .photos { background: #f2f2f7; }
+    .photos-head {
+      background: #f2f2f7; padding: 8px 12px 10px; display: grid; grid-template-columns: 72px 1fr 72px; align-items: center;
+      flex-shrink: 0;
+    }
+    .photos-head h1 { text-align: center; font-size: 17px; font-weight: 800; }
+    .photos-sub { font-size: 12px; color: #8e8e93; text-align: center; padding: 0 16px 10px; flex-shrink: 0; }
+    .album-row {
+      width: calc(100% - 24px); margin: 0 12px 10px; border: 0; background: #fff; border-radius: 12px;
+      display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center;
+      padding: 10px 12px; text-align: left; min-height: 72px;
+    }
+    .album-thumb { width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: #ddd; }
+    .album-row b { display: block; font-size: 16px; }
+    .album-row span { font-size: 13px; color: #8e8e93; }
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; background: #fff; flex: 1; align-content: start;
+    }
+    .photo-grid button { border: 0; padding: 0; background: #d8d8d8; aspect-ratio: 1; overflow: hidden; }
+    .dummy-pic { width: 100%; height: 100%; }
+    .memo-shot {
+      width: 140%; height: 140%; margin: -20%;
+      background: #d7cbb3;
+      display: grid; place-items: center;
+      filter: blur(3.6px) contrast(.88) brightness(1.04);
+    }
+    .memo-shot.big { width: 100%; height: 100%; margin: 0; filter: blur(2.8px) contrast(.9) brightness(1.02); }
+    .memo-inner {
+      width: 78%; padding: 18px 14px 22px; background: #f3ead6; color: #2c2418;
+      box-shadow: 0 1px 4px rgba(0,0,0,.12); transform: rotate(-3.5deg);
+      font-family: "Nanum Pen Script", "Apple SD Gothic Neo", cursive;
+      font-size: 22px; line-height: 1.7; letter-spacing: .04em; text-align: left;
+    }
+    .memo-inner .smudge { opacity: .42; letter-spacing: -2px; }
+    .photo-view { background: #000; }
+    .photo-stage { flex: 1; display: grid; place-items: center; padding: 12px; min-height: 0; }
+    .photo-stage .memo-frame { width: 86%; aspect-ratio: 3/4; overflow: hidden; background: #cfc3ab; }
+
+    .gm { border: 0; background: #2a2a2a; color: #cfcfcf; border-radius: 999px; padding: 8px 14px; font-size: 12px; flex-shrink: 0; }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 40; place-items: center;
+      padding: 24px 16px;
+    }
+    .modal.on { display: grid; }
+    .sheet { width: min(420px, 100%); background: #fff; border-radius: 16px; padding: 18px; max-height: 80dvh; overflow: auto; }
+    .sheet h2 { font-size: 18px; margin-bottom: 10px; }
+    .sheet p { font-size: 14px; line-height: 1.55; color: #333; margin-bottom: 8px; }
+
+    .tab-ico { width: 24px; height: 24px; display: block; margin: 0 auto 2px; }
+    .search { display: flex; align-items: center; gap: 8px; }
+    .search-ico {
+      width: 14px; height: 14px; border: 1.7px solid #8e8e93; border-radius: 50%; position: relative; flex-shrink: 0;
+    }
+    .search-ico::after {
+      content: ""; position: absolute; width: 6px; height: 1.7px; background: #8e8e93;
+      right: -4px; bottom: -1px; transform: rotate(45deg); border-radius: 1px;
+    }
+    .app-glyph {
+      width: 60px; height: 60px; border-radius: 14px; margin: 0 auto 6px;
+      display: grid; place-items: center; box-shadow: 0 1px 1px rgba(0,0,0,.18);
+    }
+    .app-glyph svg { width: 32px; height: 32px; display: block; }
+    .app-glyph.kakao { background: #fee500; }
+    .app-glyph.kakao svg { width: 30px; height: 30px; }
+    .app-glyph.photos {
+      background: conic-gradient(from 210deg, #ffd60a, #ff9f0a, #ff375f, #bf5af2, #5e5ce6, #0a84ff, #64d2ff, #30d158, #ffd60a);
+    }
+    .app-glyph.photos svg { width: 22px; height: 22px; }
+    .app-glyph.phone { background: #30d158; }
+    .app-glyph.cam { background: linear-gradient(180deg, #8e8e93, #636366); }
+    .app-glyph.msg { background: #30d158; }
+    .app-glyph.set { background: #8e8e93; }
+    .dock {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      margin: auto 14px 18px; padding: 14px 8px 12px;
+      background: rgba(255,255,255,.28); border-radius: 28px;
+      -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+    }
+    .home-apps { padding-bottom: 12px; }
+    .b { border-radius: 4px 16px 16px 16px; }
+    .me .b { border-radius: 16px 16px 4px 16px; }
+
+    html.is-device, html.is-device body {
+      display: block;
+      background: #000;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: var(--app-h, 100dvh);
+      overflow: hidden;
+    }
+    html.is-device .wrap {
+      padding: 0; gap: 0; width: 100%; height: 100%; max-height: none; justify-content: stretch;
+    }
+    html.is-device .evidence,
+    html.is-device .phone-slot::before,
+    html.is-device .phone-slot::after,
+    html.is-device .island { display: none !important; }
+    html.is-device .phone-slot,
+    html.is-device .phone,
+    html.is-device .screen {
+      width: 100%;
+      height: 100%;
+      height: var(--app-h, 100dvh);
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      max-width: none;
+    }
+    html.is-device .sb {
+      padding-top: max(12px, env(safe-area-inset-top, 12px));
+      height: calc(36px + env(safe-area-inset-top, 12px));
+    }
+    html.is-device .lock-main { padding-top: calc(56px + env(safe-area-inset-top, 12px)); }
+    html.is-device .home-apps { padding-top: calc(64px + env(safe-area-inset-top, 12px)); }
+    html.is-device .tabbar { padding-bottom: max(10px, calc(env(safe-area-inset-bottom, 8px) + 6px)); }
+    html.is-device .composer { padding-bottom: max(12px, calc(env(safe-area-inset-bottom, 8px) + 8px)); }
+    html.is-device .home-bar { height: max(22px, env(safe-area-inset-bottom, 18px)); }
+    html.is-device .gm {
+      position: fixed; top: max(8px, env(safe-area-inset-top, 8px)); right: 10px; z-index: 30; opacity: .55; padding: 7px 10px;
+    }
+    html.is-device .dock { margin-bottom: max(14px, calc(env(safe-area-inset-bottom, 10px) + 8px)); }
   </style>
 </head>
 <body>
-  <main>
-    <h1>박도현 휴대폰</h1>
-    <p>인터넷 없이 쓰려면 HTML 파일을 핸드폰에 저장한 뒤 여세요.</p>
-    <a class="primary" href="phone-standalone.html" download="박도현_휴대폰.html">HTML 파일 저장</a>
-    <a class="secondary" href="phone/">지금 바로 열기</a>
-    <ol>
-      <li>아이폰: 저장 후 <b>파일</b> 앱에서 열고, 공유 → Safari에서 열기</li>
-      <li>안드로이드: 다운로드 폴더에서 HTML 파일을 탭하면 됩니다</li>
-    </ol>
-  </main>
+  <div class="wrap">
+    <div class="evidence">—— 증거 · 최민수 휴대전화 ——</div>
+    <div class="phone-slot">
+    <div class="phone">
+      <div class="screen light-home" id="device">
+        <div class="island"></div>
+        <button class="home-bar" type="button" id="home-bar" aria-label="홈으로"></button>
+
+        <section class="view on lock" id="v-lock">
+          <div class="sb"><span>14:47</span><div class="sb-r"><i class="sig"></i><i class="bat"></i></div></div>
+          <div class="lock-main">
+            <div class="lock-clock">14:47</div>
+            <div class="lock-date">8월 20일 일요일</div>
+            <div class="lock-unlock">
+              <div class="lock-ico"></div>
+              화면을 눌러 잠금 해제
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="v-chats">
+          <div class="sb dark"><span>14:47</span><div class="sb-r"><i class="sig"></i><i class="bat"></i></div></div>
+          <div class="app-head">
+            <h1>채팅</h1>
+            <div>
+              <button class="icons" type="button">⌕</button>
+              <button class="icons" type="button" data-go="home">⌂</button>
+            </div>
+          </div>
+          <div class="search"><i class="search-ico"></i>대화방, 참여자 검색</div>
+          <div class="list" id="chat-list"></div>
+          <nav class="tabbar" data-tab="chats">
+            <button type="button" data-go="friends"><svg class="tab-ico" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12zm0 2c-3.4 0-10 1.7-10 5.1V21h20v-1.9c0-3.4-6.6-5.1-10-5.1z"/></svg>친구</button>
+            <button type="button" class="on" data-go="chats"><svg class="tab-ico" viewBox="0 0 24 24"><path fill="currentColor" d="M4.2 3.5h11.6A3.7 3.7 0 0 1 19.5 7.2v6.2a3.7 3.7 0 0 1-3.7 3.7H9.2L3 21.2v-4.1H4.2A3.7 3.7 0 0 1 .5 13.4V7.2A3.7 3.7 0 0 1 4.2 3.5z"/></svg><span class="t-badge">4</span>채팅</button>
+            <button type="button" data-go="more"><svg class="tab-ico" viewBox="0 0 24 24"><path fill="currentColor" d="M3.5 3.5h7v7h-7zm10 0h7v7h-7zm-10 10h7v7h-7zm10 0h7v7h-7z"/></svg>더보기</button>
+          </nav>
+        </section>
+
+        <section class="view" id="v-friends">
+          <div class="sb dark"><span>14:47</span><div class="sb-r"><i class="sig"></i><i class="bat"></i></div></div>
+          <div class="app-head"><h1>친구</h1><button class="icons" type="button" data-go="home">⌂</button></div>
+          <div class="search"><i class="search-ico"></i>이름 검색</div>
+          <div class="list" id="friend-list"></div>
+          <nav class="tabbar">
+            <button type="button" class="on" data-go="friends"><svg class="tab-ico" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12zm0 2c-3.4 0-10 1.7-10 5.1V21h20v-1.9c0-3.4-6.6-5.1-10-5.1z"/></svg>친구</button>
+            <button type="button" data-go="chats"><svg class="tab-ico" viewBox="0 0 24 24"><path fill="currentColor" d="M4.2 3.5h11.6A3.7 3.7 0 0 1 19.5 7.2v6.2a3.7 3.7 0 0 1-3.7 3.7H9.2L3 21.2v-4.1H4.2A3.7 3.7 0 0 1 .5 13.4V7.2A3.7 3.7 0 0 1 4.2 3.5z"/></svg><span class="t-badge">4</span>채팅</button>
+            <button type="button" data-go="more"><svg class="tab-ico" viewBox="0 0 24 24"><path fill="currentColor" d="M3.5 3.5h7v7h-7zm10 0h7v7h-7zm-10 10h7v7h-7zm10 0h7v7h-7z"/></svg>더보기</button>
+          </nav>
+        </section>
+
+        <section class="view" id="v-more">
+          <div class="sb dark"><span>14:47</span><div class="sb-r"><i class="sig"></i><i class="bat"></i></div></div>
+          <div class="app-head"><h1>더보기</h1></div>
+          <button class="more-item" type="button">공지사항</button>
+          <button class="more-item" type="button">설정</button>
+          <button class="more-item" type="button">실험실</button>
+          <button class="more-item" type="button">캐시 및 데이터</button>
+          <div style="flex:1"></div>
+          <nav class="tabbar">
+            <button type="button" data-go="friends"><svg class="tab-ico" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12zm0 2c-3.4 0-10 1.7-10 5.1V21h20v-1.9c0-3.4-6.6-5.1-10-5.1z"/></svg>친구</button>
+            <button type="button" data-go="chats"><svg class="tab-ico" viewBox="0 0 24 24"><path fill="currentColor" d="M4.2 3.5h11.6A3.7 3.7 0 0 1 19.5 7.2v6.2a3.7 3.7 0 0 1-3.7 3.7H9.2L3 21.2v-4.1H4.2A3.7 3.7 0 0 1 .5 13.4V7.2A3.7 3.7 0 0 1 4.2 3.5z"/></svg><span class="t-badge">4</span>채팅</button>
+            <button type="button" class="on" data-go="more"><svg class="tab-ico" viewBox="0 0 24 24"><path fill="currentColor" d="M3.5 3.5h7v7h-7zm10 0h7v7h-7zm-10 10h7v7h-7zm10 0h7v7h-7z"/></svg>더보기</button>
+          </nav>
+        </section>
+
+        <section class="view room" id="v-room">
+          <div class="sb dark"><span>14:47</span><div class="sb-r"><i class="sig"></i><i class="bat"></i></div></div>
+          <div class="room-head">
+            <button class="back" type="button" data-go="chats">‹ 4</button>
+            <div class="room-name" id="room-name"></div>
+            <div class="room-tools">⌕  ☰</div>
+          </div>
+          <div class="msgs" id="msgs"></div>
+          <div class="composer" id="composer">
+            <button class="plus" type="button">＋</button>
+            <div class="inp" id="composer-inp">메시지 입력<span class="emo">☺</span></div>
+            <button class="send" type="button" id="composer-send">↑</button>
+          </div>
+          <div class="kb" id="kb">
+            <div class="kb-suggest"><span>그래</span><span>근데</span><span>그리고</span></div>
+            <div class="kb-row"><button class="kb-key" type="button">ㅂ</button><button class="kb-key" type="button">ㅈ</button><button class="kb-key" type="button">ㄷ</button><button class="kb-key" type="button">ㄱ</button><button class="kb-key" type="button">ㅅ</button><button class="kb-key" type="button">ㅛ</button><button class="kb-key" type="button">ㅕ</button><button class="kb-key" type="button">ㅑ</button><button class="kb-key" type="button">ㅐ</button><button class="kb-key" type="button">ㅔ</button></div>
+            <div class="kb-row"><button class="kb-key" type="button">ㅁ</button><button class="kb-key" type="button">ㄴ</button><button class="kb-key" type="button">ㅇ</button><button class="kb-key" type="button">ㄹ</button><button class="kb-key" type="button">ㅎ</button><button class="kb-key" type="button">ㅗ</button><button class="kb-key" type="button">ㅓ</button><button class="kb-key" type="button">ㅏ</button><button class="kb-key" type="button">ㅣ</button></div>
+            <div class="kb-row"><button class="kb-key wide" type="button">⇧</button><button class="kb-key" type="button">ㅋ</button><button class="kb-key" type="button">ㅌ</button><button class="kb-key" type="button">ㅊ</button><button class="kb-key" type="button">ㅍ</button><button class="kb-key" type="button">ㅠ</button><button class="kb-key" type="button">ㅜ</button><button class="kb-key" type="button">ㅡ</button><button class="kb-key wide" type="button">⌫</button></div>
+            <div class="kb-row"><button class="kb-key wide" type="button">123</button><button class="kb-key space" type="button">스페이스</button><button class="kb-key wide" type="button">⏎</button></div>
+          </div>
+        </section>
+
+        <section class="view" id="v-home">
+          <div class="sb"><span>14:47</span><div class="sb-r"><i class="sig"></i><i class="bat"></i></div></div>
+          <div class="home-apps">
+            <button class="app-ico" type="button"><span class="app-glyph msg"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3C6.5 3 2 6.7 2 11.2c0 2.6 1.5 4.9 3.9 6.5L5 21l4.2-2.3c.9.2 1.8.3 2.8.3 5.5 0 10-3.7 10-8.2S17.5 3 12 3z"/></svg></span>메시지</button>
+            <button class="app-ico" type="button"><span class="app-glyph set"><svg viewBox="0 0 24 24"><path fill="#fff" d="M19.1 12.7a7.4 7.4 0 0 0 .1-1.4 7.4 7.4 0 0 0-.1-1.4l2-1.6-1.9-3.3-2.4.8a7 7 0 0 0-2.4-1.4L12.8 2h-3.6L8.6 4.4A7 7 0 0 0 6.2 5.8L3.8 5 1.9 8.3l2 1.6a7.4 7.4 0 0 0-.1 1.4 7.4 7.4 0 0 0 .1 1.4l-2 1.6 1.9 3.3 2.4-.8a7 7 0 0 0 2.4 1.4l.6 2.4h3.6l.6-2.4a7 7 0 0 0 2.4-1.4l2.4.8 1.9-3.3zM11 15.2A3.2 3.2 0 1 1 14.2 12 3.2 3.2 0 0 1 11 15.2z"/></svg></span>설정</button>
+            <button class="app-ico" type="button"><span class="app-glyph" style="background:#0a84ff"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2"/><path fill="#fff" d="M12 7v5l3 2"/></svg></span>시계</button>
+            <button class="app-ico" type="button"><span class="app-glyph" style="background:linear-gradient(#5ac8ff,#007aff)"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 14.5a6 6 0 0 1 11.7-1.8A4.5 4.5 0 0 1 18 21H7.5A4.5 4.5 0 0 1 6 14.5z"/></svg></span>날씨</button>
+          </div>
+          <div class="dock">
+            <button class="app-ico" type="button" data-go="chats"><span class="app-glyph kakao"><svg viewBox="0 0 24 24"><path fill="#191919" d="M12 3C6.5 3 2 6.7 2 11.2c0 2.6 1.5 4.9 3.9 6.5L5 21l4.2-2.3c.9.2 1.8.3 2.8.3 5.5 0 10-3.7 10-8.2S17.5 3 12 3z"/></svg></span>마카오톡</button>
+            <button class="app-ico" type="button" data-go="photos"><span class="app-glyph photos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg></span>사진</button>
+            <button class="app-ico" type="button"><span class="app-glyph phone"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6.7 3.5h2.6c.4 0 .8.3.9.7l.8 2.6c.1.4 0 .8-.3 1.1L9.2 9.6a12.5 12.5 0 0 0 5.2 5.2l1.7-1.5c.3-.3.7-.4 1.1-.3l2.6.8c.4.1.7.5.7.9v2.6c0 .5-.4.9-.9.9C10.8 20.2 3.8 13.2 3.8 4.4c0-.5.4-.9.9-.9z"/></svg></span>전화</button>
+            <button class="app-ico" type="button"><span class="app-glyph cam"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="13.5" r="3.4" fill="none" stroke="#fff" stroke-width="1.8"/><path fill="#fff" d="M8 7l1.4-2.2h5.2L16 7z"/></svg></span>카메라</button>
+          </div>
+        </section>
+
+        <section class="view photos" id="v-photos">
+          <div class="sb dark"><span>14:47</span><div class="sb-r"><i class="sig"></i><i class="bat"></i></div></div>
+          <div class="photos-head">
+            <button class="back" type="button" data-go="home">‹</button>
+            <h1>앨범</h1>
+            <span></span>
+          </div>
+          <button class="album-row" type="button">
+            <span class="album-thumb" style="background:linear-gradient(135deg,#8fb4c9,#dfe8ee)"></span>
+            <span><b>최근 항목</b><span>3</span></span>
+            <span style="color:#c7c7cc">›</span>
+          </button>
+          <button class="album-row" type="button" data-go="deleted">
+            <span class="album-thumb">
+              <span class="memo-shot" style="display:block;width:100%;height:100%;margin:0">
+                <span class="memo-inner" style="font-size:11px;padding:8px 6px;width:86%">봉투 하나만</span>
+              </span>
+            </span>
+            <span><b>최근 삭제된 항목</b><span>1 · 30일 후 삭제</span></span>
+            <span style="color:#c7c7cc">›</span>
+          </button>
+        </section>
+
+        <section class="view photos" id="v-deleted">
+          <div class="sb dark"><span>14:47</span><div class="sb-r"><i class="sig"></i><i class="bat"></i></div></div>
+          <div class="photos-head">
+            <button class="back" type="button" data-go="photos">‹</button>
+            <h1>최근 삭제된 항목</h1>
+            <span></span>
+          </div>
+          <div class="photos-sub">이 항목은 30일 후 삭제됩니다. 축소되어 흐릿합니다.</div>
+          <div class="photo-grid">
+            <button type="button" data-go="photoview" aria-label="삭제된 사진">
+              <span class="memo-shot">
+                <span class="memo-inner"><span class="smudge">봉</span>투 하나만<br>창고<br>직접 전달하지 말 것</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <section class="view photo-view" id="v-photoview">
+          <div class="sb"><span>14:47</span><div class="sb-r"><i class="sig"></i><i class="bat"></i></div></div>
+          <div class="photos-head" style="background:#000">
+            <button class="back" type="button" data-go="deleted" style="color:#fff">‹</button>
+            <h1 style="color:#fff;font-size:13px;font-weight:600">어제 14:08</h1>
+            <span></span>
+          </div>
+          <div class="photo-stage">
+            <div class="memo-frame">
+              <div class="memo-shot big">
+                <div class="memo-inner"><span class="smudge">봉</span>투 하나만<br>창고<br>직접 전달하지 말 것</div>
+              </div>
+            </div>
+          </div>
+          <div class="photos-sub" style="color:#8e8e93;padding-bottom:22px">확대해도 글자가 또렷하지 않습니다</div>
+        </section>
+      </div>
+    </div>
+    </div>
+    <button class="gm" type="button" id="gm-btn">진행자용 정보 보기</button>
+  </div>
+
+  <div class="modal" id="gm">
+    <div class="sheet">
+      <h2>진행자용 정보</h2>
+      <p>이 휴대폰은 <b>최민수</b>(전도부·24)의 압수 증거입니다. 앱 이름은 카카오톡을 흉내 낸 마카오톡입니다.</p>
+      <p>홈 화면 <b>사진 → 최근 삭제된 항목</b>에 손글씨 메모 사진이 하나 있습니다. 썸네일이 흐려서 전문은 안 읽히고, 「봉투 하나만」 정도만 짐작됩니다. 「메모 본 적 없다」는 거짓말을 깨는 증거입니다.</p>
+      <p>채팅 목록의 <b>정하늘</b>에 미전송 문장이 남아 있습니다. 「하늘아, 나 할 말 있어.」 민수가 쓴 것이 맞지만, 카드상 끝까지 인정하지 않습니다. 자백문이 아닙니다.</p>
+      <p>바퀴벌레 톡과 공감 말투는 짝사랑을 유추하는 단서입니다. 연애·창고·가방을 먼저 말하지 않습니다. <b>박도현</b>만 민수를 형으로 따르며 맞장구칩니다.</p>
+      <button class="gm" type="button" id="gm-close" style="width:100%;margin-top:8px">닫기</button>
+    </div>
+  </div>
+
+  <script>
+    const people = {
+      dohyun: { name: "박도현", av: "📣", bg: "#d8f5d4" },
+      haneul: { name: "정하늘", av: "", bg: "transparent", round: true },
+      haejin: { name: "박해진", av: "🎧", bg: "#e3d7ff" },
+      jaehyun: { name: "김재현", av: "💼", bg: "#ffe566" },
+      jieun: { name: "한지은", av: "🌿", bg: "#d9f0d2" },
+      soon: { name: "이순영 권사님", av: "🙏", bg: "#f3e2c8" },
+      youth: { name: "청년부", av: "🙌", bg: "#ececec", extra: " 8" },
+      me: { name: "최민수", av: "👤", bg: "#cde8ff" }
+    };
+
+    const rooms = [
+      { id: "haneul", last: '<span class="draft-tag">임시저장</span>하늘아, 나 할 말 있어.', date: "오늘", pin: true },
+      { id: "dohyun", last: "형 아까 말한 대로 메모해둘게요!!", date: "오후 12:24" },
+      { id: "haejin", last: "ㅇㅋ 내일 봐", date: "어제" },
+      { id: "jaehyun", last: "네 형 편하실 때요", date: "어제" },
+      { id: "jieun", last: "네 알겠습니다. 수고하세요", date: "8월 16일" },
+      { id: "soon", last: "네 권사님 감사합니다 ㅎㅎ", date: "8월 18일" },
+      { id: "youth", last: "민수는 일해야죠~ 나중에 저 따로 챙겨줘요 ㅋㅋ", date: "어제", badge: 4 }
+    ];
+
+    const friends = ["me", "dohyun", "haneul", "haejin", "jaehyun", "jieun", "soon"];
+
+    const chats = {
+      dohyun: [
+        { day: "📅 2026년 8월 19일 수요일" },
+        { from: "dohyun", text: "형 내일 전도 스탭 몇 명이에요!!", time: "21:06" },
+        { me: true, text: "한 네 명이면 충분해. 네가 잘해줄 거 알아", time: "21:11" },
+        { from: "dohyun", text: "네!! 저 내일 한 바퀴 돌면서 물어볼게요!!", time: "21:12" },
+        { me: true, text: "그래 천천히 해. 밥은 먹고 다니고", time: "21:14" },
+        { day: "📅 2026년 8월 20일 일요일" },
+        { from: "dohyun", text: "형 저 권사님부터 만나고 올게요!!", time: "11:38" },
+        { me: true, text: "응 수고해. 물 챙겨", time: "11:39" },
+        { from: "dohyun", text: "네!! 지은 누나도 금방 만날게요!!", time: "11:52" },
+        { me: true, text: "그래 고맙다", time: "11:53" },
+        { from: "dohyun", text: "형 지금 어디예요!!", time: "12:18" },
+        { me: true, text: "나 1층이야. 일정만 짧게 하자. 너는 너무 서두르지 말고", time: "12:19" },
+        { from: "dohyun", text: "형 아까 말한 대로 메모해둘게요!!", time: "12:24" }
+      ],
+      haejin: [
+        { day: "📅 2026년 8월 15일 금요일" },
+        { from: "haejin", text: "오늘 점심 뭐 먹음", time: "12:03" },
+        { me: true, text: "김밥. 너는?", time: "12:06" },
+        { from: "haejin", text: "편의점 삼각김밥 두개", time: "12:07" },
+        { me: true, text: "그거 맨날 먹는다", time: "12:08" },
+        { from: "haejin", text: "편하잖아", time: "12:08" },
+        { me: true, text: "그래도 밥은 챙겨 먹어", time: "12:09" },
+        { from: "haejin", text: "잔소리 금지", time: "12:10" },
+        { me: true, text: "ㅎㅎ 알겠어", time: "12:11" },
+        { day: "📅 2026년 8월 17일 월요일" },
+        { from: "haejin", text: "비 옴?", time: "18:22" },
+        { me: true, text: "이쪽은 안 오는데", time: "18:25" },
+        { from: "haejin", text: "나는 옴 우산 없음", time: "18:26" },
+        { me: true, text: "근처면 내가 가져다줄까", time: "18:26" },
+        { from: "haejin", text: "ㄴㄴ 이미 젖음", time: "18:27" },
+        { from: "haejin", text: "아 귀찮아", time: "18:27" },
+        { me: true, text: "집에 가서 머리 말려", time: "18:28" },
+        { from: "haejin", text: "ㅇ", time: "18:31" },
+        { day: "📅 2026년 8월 19일 수요일" },
+        { from: "haejin", text: "자냐", time: "23:41" },
+        { me: true, text: "아직. 왜", time: "23:44" },
+        { from: "haejin", text: "유튜브 보다가 이 영상 웃김", time: "23:45" },
+        { from: "haejin", text: "강아지 문 못 열고 뱅글뱅글 도는 거", time: "23:45" },
+        { me: true, text: "ㅋㅋ 그거 저번에도 보냈잖아", time: "23:46" },
+        { from: "haejin", text: "그랬나", time: "23:47" },
+        { me: true, text: "그래. 얼른 자", time: "23:48" },
+        { from: "haejin", text: "ㅇㅋ 내일 봐", time: "23:49" }
+      ],
+      haneul: [
+        { day: "📅 2023년 8월 18일 금요일" },
+        { from: "haneul", text: "민수~ 자니?", time: "02:00" },
+        { me: true, text: "아니요. 누나 카톡이면 잠이 확 깨죠", time: "02:00" },
+        { from: "haneul", text: "헤헤 미안 ㅠㅠ 방에 바퀴벌레 나왔어", time: "02:01" },
+        { from: "haneul", text: "진짜 못 잡겠어… 민수밖에 없네", time: "02:01" },
+        { me: true, text: "어디요? 누나만 안 다치면 돼요", time: "02:01" },
+        { from: "haneul", text: "뭐가~ ㅋㅋ", time: "02:01" },
+        { me: true, text: "아니 누나 방이요. 제가 갈게요", time: "02:01" },
+        { from: "haneul", text: "ㅋㅋㅋㅋ 왜 우리 민수 지금 올 거야?", time: "02:02" },
+        { me: true, text: "누나가 무서워하는데 제가 어떻게 누워 있어요", time: "02:02" },
+        { from: "haneul", text: "자던 거 아니었어? 귀여워 ㅋㅋㅋ", time: "02:02" },
+        { me: true, text: "누나 목소리 들으니까 잠이 다 깼어요. 가만히만 있어요", time: "02:03" },
+        { from: "haneul", text: "아 든든하다 우리 민수 ㅎㅎ", time: "02:03" },
+        { me: true, text: "몇 호예요. 누나 문 앞에 서는 게 제일 빨라요", time: "02:03" },
+        { from: "haneul", text: "203호~ 문 열어둘게", time: "02:03" },
+        { me: true, text: "ㅇㅋ 문 열어놔 3분", time: "02:04" },
+        { from: "haneul", text: "기다릴게 민수야", time: "02:04" },
+        { me: true, text: "누나만 기다려줘요. 제가 다 할게요", time: "02:04" },
+        { day: "📅 2026년 8월 16일 토요일" },
+        { from: "haneul", text: "민수야 오늘 의자 옮기다가 팔 빠질 뻔 ㅠ", time: "21:14" },
+        { me: true, text: "누나 팔이면 제가 더 아플 것 같아요. 어디 삐끗한 데는요?", time: "21:15" },
+        { from: "haneul", text: "괜찮아~ 민수가 물어보니까 다 나았어 ㅋㅋ", time: "21:18" },
+        { me: true, text: "누나가 무리하는 건 못 보겠어요. 물도 꼭 드세요", time: "21:18" },
+        { me: true, text: "내일은 제가 갈게요. 누나 손 쓰게 하고 싶지 않아요", time: "21:19" },
+        { from: "haneul", text: "됐어 착해라 진짜… 마음은 받을게 ㅎㅎ", time: "21:22" },
+        { me: true, text: "마음은요. 누나 힘든 건 제가 가져갈게요", time: "21:23" },
+        { from: "haneul", text: "민수는 맨날 나 걱정해준다 귀여워", time: "21:24" },
+        { me: true, text: "누나 걱정하는 게 제일 익숙해서요", time: "21:25" },
+        { day: "📅 2026년 8월 19일 수요일" },
+        { me: true, text: "누나 오늘 웃는 게 평소보다 적더라고요", time: "22:17" },
+        { from: "haneul", text: "민수가 그걸 봤어? ㅎㅎ", time: "22:31" },
+        { me: true, text: "누나 얼굴은 제가 제일 잘 보죠", time: "22:32" },
+        { from: "haneul", text: "조금 그랬지. 민수랑 얘기하니까 좀 낫다", time: "22:36" },
+        { me: true, text: "누나만 괜찮으면 저는 그걸로 충분해요. 내일 의자 제가 옮길게요", time: "22:37" },
+        { from: "haneul", text: "올 거면 커피라도 사와 ㅋㅋ 기다릴게", time: "22:38" },
+        { me: true, text: "누나 입맛에 맞는 걸로요. 기다릴 필요 없어요 제가 먼저 가 있을게요", time: "22:39" }
+      ],
+      jaehyun: [
+        { day: "📅 2026년 8월 17일 월요일" },
+        { me: true, text: "재현이형 전도부 예산 이번주도 그대로죠? 바쁘시면 제가 정리해둘게요", time: "13:04" },
+        { from: "jaehyun", text: "나중에", time: "13:41" },
+        { me: true, text: "네 천천히 하셔도 돼요", time: "13:42" },
+        { day: "📅 2026년 8월 19일 수요일" },
+        { me: true, text: "형 내일 집계 끝나시면 스탭 명단 한번만 봐주세요. 편하실 때요", time: "20:11" },
+        { from: "jaehyun", text: "내일 아침에", time: "20:38" },
+        { me: true, text: "네 형 편하실 때요", time: "20:39" }
+      ],
+      jieun: [
+        { day: "📅 2026년 8월 16일 토요일" },
+        { from: "jieun", text: "최민수 전도부죠. 9월 노방전도 교육부 협조 가능하세요?", time: "17:08" },
+        { me: true, text: "네 가능합니다. 명단 필요하시면 미리 정리해둘게요", time: "17:21" },
+        { from: "jieun", text: "명단은 주일 오후에 받겠습니다.", time: "17:22" },
+        { me: true, text: "네 알겠습니다. 수고하세요", time: "17:24" }
+      ],
+      soon: [
+        { day: "📅 2026년 8월 18일 화요일" },
+        { me: true, text: "권사님 주일 전도 나오세요? 더우니까 무리하지 마세요", time: "19:12" },
+        { from: "soon", text: "민수야 그래 갈게", time: "19:40" },
+        { me: true, text: "네 권사님 감사합니다 ㅎㅎ 그늘 쪽에 자리 빼둘게요", time: "19:41" }
+      ],
+      youth: [
+        { day: "📅 2026년 8월 19일 수요일" },
+        { from: "jieun", text: "내일 간식 누가 사와요", time: "21:55" },
+        { from: "dohyun", text: "저요!! 형이 바쁠 테니까 제가 살게요!!", time: "21:56" },
+        { from: "haneul", text: "민수는 일해야죠~ 나중에 저 따로 챙겨줘요 ㅋㅋ", time: "21:57" },
+        { me: true, text: "누나 드시는 거면 저는 나중에 먹어도 돼요 ㅎㅎ", time: "22:03" }
+      ]
+    };
+
+    function show(id) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + id));
+      document.getElementById("kb").classList.remove("on");
+      document.getElementById("composer").classList.remove("kb-on");
+      const light = id === "home" || id === "lock" || id === "photoview";
+      document.getElementById("device").classList.toggle("light-home", light);
+    }
+
+    function goHome() {
+      if (document.getElementById("v-home").classList.contains("on")) return;
+      show("home");
+    }
+
+    function avHtml(p, size) {
+      const round = p.round ? " round" : "";
+      const dim = size ? `width:${size}px;height:${size}px;` : "";
+      return `<span class="av${round}" style="background:${p.bg};${dim}">${p.av || ""}</span>`;
+    }
+
+    function setComposer(draft) {
+      const inp = document.getElementById("composer-inp");
+      const send = document.getElementById("composer-send");
+      const kb = document.getElementById("kb");
+      const composer = document.getElementById("composer");
+      kb.classList.remove("on");
+      composer.classList.remove("kb-on");
+      if (draft) {
+        inp.className = "inp filled";
+        inp.innerHTML = draft + '<span class="emo">☺</span>';
+        send.classList.add("on");
+      } else {
+        inp.className = "inp";
+        inp.innerHTML = '메시지 입력<span class="emo">☺</span>';
+        send.classList.remove("on");
+      }
+    }
+
+    function renderChats() {
+      document.getElementById("chat-list").innerHTML = rooms.map((r) => {
+        const p = people[r.id];
+        return `<button class="chat-row" type="button" data-room="${r.id}">
+          ${avHtml(p)}
+          <span><div class="nm">${p.name}${p.extra || ""}</div><div class="prev">${r.last}</div></span>
+          <span class="meta"><div class="dt">${r.pin ? "<span class='pin'>📌</span>" : ""}${r.date}</div>${r.badge ? `<span class="badge">${r.badge}</span>` : ""}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function renderFriends() {
+      document.getElementById("friend-list").innerHTML = `<div class="friends-sec">내 프로필</div>` +
+        friends.map((id, i) => {
+          const p = people[id];
+          const head = i === 1 ? `<div class="friends-sec">친구 ${friends.length - 1}</div>` : "";
+          return `${head}<div class="friend-row">${avHtml(p)}<span class="nm">${p.name}</span></div>`;
+        }).join("");
+    }
+
+    function openRoom(id) {
+      const p = people[id];
+      document.getElementById("room-name").textContent = p.name;
+      let html = "";
+      let lastFrom = "";
+      chats[id].forEach((m) => {
+        if (m.day) { html += `<div class="day">${m.day}</div>`; lastFrom = ""; return; }
+        if (m.me) {
+          html += `<div class="bubble-row me"><span class="tm">${m.time}</span><div class="b">${m.text}</div></div>`;
+          lastFrom = "me";
+        } else {
+          const who = people[m.from];
+          const showName = lastFrom !== m.from;
+          if (showName) html += `<div class="who">${who.name}</div>`;
+          const body = m.file
+            ? `<div class="file"><div class="file-ico">X</div><div><b>${m.file.name}</b><span>${m.file.size}</span></div></div>`
+            : `<div class="b">${m.text}</div>`;
+          html += `<div class="bubble-row">${showName ? avHtml(who, 36) : `<span style="width:36px"></span>`}${body}<span class="tm">${m.time}</span></div>`;
+          lastFrom = m.from;
+        }
+      });
+      const box = document.getElementById("msgs");
+      box.innerHTML = html;
+      setComposer(id === "haneul" ? "하늘아, 나 할 말 있어." : "");
+      show("room");
+      requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+    }
+
+    document.getElementById("v-lock").addEventListener("click", (e) => {
+      e.stopPropagation();
+      show("home");
+    });
+    document.getElementById("home-bar").addEventListener("click", (e) => {
+      e.stopPropagation();
+      goHome();
+    });
+    (function homeGesture() {
+      const screen = document.getElementById("device");
+      let on = false, y0 = 0, x0 = 0;
+      function fromBottom(y) {
+        return screen.getBoundingClientRect().bottom - y;
+      }
+      screen.addEventListener("pointerdown", (e) => {
+        if (fromBottom(e.clientY) > 36) return;
+        on = true;
+        y0 = e.clientY;
+        x0 = e.clientX;
+      });
+      screen.addEventListener("pointerup", (e) => {
+        if (!on) return;
+        on = false;
+        const dy = y0 - e.clientY;
+        const dx = Math.abs(e.clientX - x0);
+        if (dy > 42 && dy > dx) goHome();
+      });
+      screen.addEventListener("pointercancel", () => { on = false; });
+    })();
+    document.addEventListener("click", (e) => {
+      const go = e.target.closest("[data-go]");
+      if (go) { e.preventDefault(); show(go.dataset.go); }
+      const room = e.target.closest("[data-room]");
+      if (room) { e.preventDefault(); openRoom(room.dataset.room); }
+    });
+    document.getElementById("composer-inp").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const kb = document.getElementById("kb");
+      const composer = document.getElementById("composer");
+      if (document.getElementById("composer-inp").classList.contains("filled")) {
+        kb.classList.toggle("on");
+        composer.classList.toggle("kb-on", kb.classList.contains("on"));
+      }
+    });
+    document.getElementById("msgs").addEventListener("click", () => {
+      document.getElementById("kb").classList.remove("on");
+      document.getElementById("composer").classList.remove("kb-on");
+    });
+    document.getElementById("gm-btn").onclick = () => document.getElementById("gm").classList.add("on");
+    document.getElementById("gm-close").onclick = () => document.getElementById("gm").classList.remove("on");
+
+    (function fitPhone() {
+      function apply() {
+        var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        document.documentElement.style.setProperty("--app-h", h + "px");
+      }
+      apply();
+      window.addEventListener("resize", apply);
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", apply);
+    })();
+
+    renderChats();
+    renderFriends();
+  </script>
 </body>
 </html>
