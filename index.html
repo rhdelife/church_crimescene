@@ -841,6 +841,8 @@
           { id: "jieun", last: "그럼 주일에 뵙겠습니다.", date: "1월 12일", badge: 1 }
         ],
         drafts: {},
+        pin: "0426",
+        pinHint: "젼탄절",
         blockedRooms: { haneul: true },
         deletedPhoto: false,
         chats: null
@@ -862,19 +864,30 @@
       return pack && pack.pin ? String(pack.pin) : null;
     }
 
+    function revealPinHint() {
+      const hint = document.getElementById("pass-hint");
+      const pack = PHONES[currentPhone];
+      if (!hint || !pack || !pack.pinHint) return;
+      hint.textContent = "힌트 · " + pack.pinHint;
+      hint.classList.add("on");
+    }
+
     function resetPasscode() {
       pinBuf = "";
       const dots = document.getElementById("pass-dots");
       const err = document.getElementById("pass-err");
-      const hint = document.getElementById("pass-hint");
       if (dots) {
         dots.classList.remove("shake");
         dots.querySelectorAll("span").forEach((d) => d.classList.remove("on"));
       }
       if (err) err.textContent = "";
-      if (hint) {
-        hint.textContent = "";
-        hint.classList.remove("on");
+      if (pinFails >= 3) revealPinHint();
+      else {
+        const hint = document.getElementById("pass-hint");
+        if (hint) {
+          hint.textContent = "";
+          hint.classList.remove("on");
+        }
       }
     }
 
@@ -902,7 +915,6 @@
       pinBuf = "";
       updatePassDots();
       const err = document.getElementById("pass-err");
-      const hint = document.getElementById("pass-hint");
       const dots = document.getElementById("pass-dots");
       if (err) err.textContent = "암호가 올바르지 않습니다.";
       if (dots) {
@@ -910,11 +922,7 @@
         void dots.offsetWidth;
         dots.classList.add("shake");
       }
-      if (pinFails >= 3 && hint) {
-        const pack = PHONES[currentPhone];
-        hint.textContent = "힌트: " + (pack && pack.pinHint ? pack.pinHint : "");
-        hint.classList.add("on");
-      }
+      if (pinFails >= 3) revealPinHint();
     }
 
     function submitPasscode() {
