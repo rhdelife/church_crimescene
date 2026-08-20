@@ -1,2 +1,4 @@
 .pdf-preview/
 .DS_Store
+dist/
+.vercel
