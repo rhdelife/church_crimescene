@@ -133,6 +133,49 @@
     .lock-ico { width: 22px; height: 22px; margin: 0 auto 8px; border: 2px solid #fee500; border-radius: 6px; position: relative; }
     .lock-ico::after { content: ""; position: absolute; left: 5px; right: 5px; top: -8px; height: 10px; border: 2px solid #fee500; border-bottom: 0; border-radius: 10px 10px 0 0; }
 
+    .passcode {
+      background: linear-gradient(180deg, #3d4856 0%, #b09a85 100%);
+      color: #fff;
+      position: absolute;
+      inset: 0;
+      z-index: 13;
+    }
+    .passcode .sb { color: #fff; }
+    .pass-main {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      padding: 36px 24px max(24px, env(safe-area-inset-bottom, 16px));
+    }
+    .pass-title { font-size: 17px; font-weight: 600; margin-bottom: 22px; opacity: .92; }
+    .pass-dots { display: flex; gap: 18px; margin-bottom: 14px; }
+    .pass-dots span {
+      width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.85);
+      background: transparent; transition: background .12s;
+    }
+    .pass-dots span.on { background: #fff; border-color: #fff; }
+    .pass-dots.shake { animation: pass-shake .35s; }
+    @keyframes pass-shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .pass-err { min-height: 18px; font-size: 13px; color: #ffb4b4; margin-bottom: 4px; }
+    .pass-hint {
+      display: none; font-size: 13px; color: rgba(255,255,255,.88); margin-bottom: 8px;
+      background: rgba(0,0,0,.18); border-radius: 10px; padding: 8px 12px;
+    }
+    .pass-hint.on { display: block; }
+    .pass-pad {
+      margin-top: auto; width: min(280px, 78vw); display: grid;
+      grid-template-columns: repeat(3, 1fr); gap: 14px 18px;
+    }
+    .pass-key {
+      border: 0; background: none; color: #fff; font-size: 28px; font-weight: 400;
+      min-height: 72px; border-radius: 50%; touch-action: manipulation;
+    }
+    .pass-key:active { background: rgba(255,255,255,.12); }
+    .pass-key.sub { font-size: 15px; font-weight: 600; letter-spacing: -.02em; }
+    .pass-key.blank { visibility: hidden; pointer-events: none; }
+
     .app-head { padding: 8px 16px 10px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
     .app-head h1 { font-size: 28px; font-weight: 800; }
     .app-head .icons {
@@ -203,7 +246,7 @@
 
     .room { background: var(--chat-bg); }
     .room-head {
-      background: #fff; padding: 6px 10px 8px; display: grid; grid-template-columns: 72px 1fr 72px; align-items: center;
+      background: var(--chat-bg); padding: 6px 10px 8px; display: grid; grid-template-columns: 72px 1fr 72px; align-items: center;
       flex-shrink: 0;
     }
     .back { border: 0; background: none; font-size: 18px; text-align: left; font-weight: 600; min-height: 44px; }
@@ -243,6 +286,12 @@
     .file-ico { width: 34px; height: 34px; border-radius: 8px; background: #1d6f42; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
     .file b { display: block; font-size: 13px; }
     .file span { font-size: 11px; color: #888; }
+    .room-blocked {
+      display: none; flex-shrink: 0; background: #ececec; color: #666; text-align: center;
+      font-size: 13px; padding: 12px 16px max(12px, calc(env(safe-area-inset-bottom, 8px) + 8px));
+      border-top: 1px solid #ddd;
+    }
+    .room-blocked.on { display: block; }
     .composer {
       background: #fff; display: flex; align-items: center; gap: 6px;
       padding: 8px 10px max(12px, calc(env(safe-area-inset-bottom, 8px) + 8px));
@@ -449,6 +498,19 @@
     .hub-card b { display: block; font-size: 17px; font-weight: 700; }
     .hub-card span { display: block; font-size: 13px; color: #8e8e93; margin-top: 2px; }
     .hub-go { color: #636366; font-size: 20px; }
+    button.hub-card { font-family: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+    .hub-gate-row { margin: 12px 0 14px; }
+    .hub-gate-row label { display: block; font-size: 13px; color: #8e8e93; margin-bottom: 8px; }
+    .hub-gate-row input {
+      width: 100%; border: 1px solid #e5e5ea; border-radius: 10px; padding: 12px 14px;
+      font-size: 17px; background: #f2f2f7;
+    }
+    .hub-gate-actions { display: flex; gap: 8px; }
+    .hub-gate-actions button {
+      flex: 1; border: 0; border-radius: 12px; padding: 12px; font-size: 16px; font-weight: 700; font-family: inherit;
+    }
+    .hub-gate-ok { background: #111; color: #fff; }
+    .hub-gate-cancel { background: #f2f2f7; color: #111; }
     .empty-chats { padding: 48px 16px; text-align: center; color: #8e8e93; font-size: 14px; }
   </style>
 </head>
@@ -458,6 +520,21 @@
     <h1>사라진 헌금함</h1>
     <p class="hub-lead">휴대전화를 고르면 그 사람의 화면이 열립니다. 각자 폰에서 들어가도 됩니다.</p>
     <div class="hub-list" id="hub-list"></div>
+  </div>
+  <div class="modal" id="hub-gate">
+    <div class="sheet">
+      <h2>진행자 확인</h2>
+      <p id="hub-gate-copy">이 휴대폰은 진행자 비밀번호가 필요합니다.</p>
+      <div class="hub-gate-row">
+        <label for="hub-gate-pw">Admin 비밀번호</label>
+        <input id="hub-gate-pw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="비밀번호 입력" />
+      </div>
+      <div class="hub-gate-actions">
+        <button class="hub-gate-cancel" type="button" id="hub-gate-cancel">취소</button>
+        <button class="hub-gate-ok" type="button" id="hub-gate-ok">확인</button>
+      </div>
+      <div class="settings-err" id="hub-gate-err">비밀번호가 올바르지 않습니다.</div>
+    </div>
   </div>
   <div class="app light-home" id="device">
         <button class="home-bar" type="button" id="home-bar" aria-label="홈으로"></button>
@@ -470,6 +547,30 @@
             <div class="lock-unlock">
               <div class="lock-ico"></div>
               화면을 눌러 잠금 해제
+            </div>
+          </div>
+        </section>
+
+        <section class="view passcode" id="v-passcode">
+          <div class="sb"><span>14:47</span><div class="sb-r"><i class="sig"></i><i class="bat"></i></div></div>
+          <div class="pass-main">
+            <p class="pass-title">암호 입력</p>
+            <div class="pass-dots" id="pass-dots"><span></span><span></span><span></span><span></span></div>
+            <p class="pass-err" id="pass-err"></p>
+            <p class="pass-hint" id="pass-hint"></p>
+            <div class="pass-pad" id="pass-pad">
+              <button class="pass-key" type="button" data-pin="1">1</button>
+              <button class="pass-key" type="button" data-pin="2">2</button>
+              <button class="pass-key" type="button" data-pin="3">3</button>
+              <button class="pass-key" type="button" data-pin="4">4</button>
+              <button class="pass-key" type="button" data-pin="5">5</button>
+              <button class="pass-key" type="button" data-pin="6">6</button>
+              <button class="pass-key" type="button" data-pin="7">7</button>
+              <button class="pass-key" type="button" data-pin="8">8</button>
+              <button class="pass-key" type="button" data-pin="9">9</button>
+              <button class="pass-key sub" type="button" id="pass-cancel">취소</button>
+              <button class="pass-key" type="button" data-pin="0">0</button>
+              <button class="pass-key sub" type="button" id="pass-del">삭제</button>
             </div>
           </div>
         </section>
@@ -545,6 +646,7 @@
             <div class="room-tools">⌕  ☰</div>
           </div>
           <div class="msgs" id="msgs"></div>
+          <div class="room-blocked" id="room-blocked">ⓘ 대화가 불가능한 상태입니다.</div>
           <div class="composer" id="composer">
             <button class="plus" type="button">＋</button>
             <div class="inp" id="composer-inp">메시지 입력<span class="emo">☺</span></div>
@@ -697,6 +799,8 @@
           { id: "youth", last: "네 알겠습니다", date: "어제", badge: 2 },
         ],
         drafts: { haneul: "하늘아, 나 할 말 있어." },
+        pin: "0326",
+        pinHint: "3대명문대학",
         deletedPhoto: true,
         chats: null
       },
@@ -709,7 +813,7 @@
           youth: { name: "청년부", av: "🙌", bg: "#ececec", extra: " 7" }
         },
         rooms: [
-          { id: "haneul", last: "ㅇㅋ 문 열어놔 3분", date: "8월 18일", pin: true },
+          { id: "haneul", last: "읽고도 답 안 할 거면 차단해. 기다리기 지쳤어", date: "8월 18일", pin: true },
           { id: "jieun", last: "확인.", date: "오늘" },
           { id: "jun", last: "자냐", date: "8월 17일" },
           { id: "hyesung", last: "그럼 담주는요?", date: "8월 17일", badge: 2 },
@@ -717,6 +821,7 @@
           { id: "heewon", last: "ㅇ", date: "8월 16일" }
         ],
         drafts: {},
+        blockedRooms: { haneul: true },
         deletedPhoto: false,
         chats: null
       }
@@ -729,6 +834,86 @@
     let drafts = {};
     let currentPhone = "minsu";
     let settingsBack = "home";
+    let pinBuf = "";
+    let pinFails = 0;
+
+    function phonePin() {
+      const pack = PHONES[currentPhone];
+      return pack && pack.pin ? String(pack.pin) : null;
+    }
+
+    function resetPasscode() {
+      pinBuf = "";
+      const dots = document.getElementById("pass-dots");
+      const err = document.getElementById("pass-err");
+      const hint = document.getElementById("pass-hint");
+      if (dots) {
+        dots.classList.remove("shake");
+        dots.querySelectorAll("span").forEach((d) => d.classList.remove("on"));
+      }
+      if (err) err.textContent = "";
+      if (hint) {
+        hint.textContent = "";
+        hint.classList.remove("on");
+      }
+    }
+
+    function updatePassDots() {
+      const dots = document.getElementById("pass-dots");
+      if (!dots) return;
+      const spans = dots.querySelectorAll("span");
+      spans.forEach((d, i) => d.classList.toggle("on", i < pinBuf.length));
+    }
+
+    function showPasscode() {
+      resetPasscode();
+      show("passcode");
+    }
+
+    function unlockPhone() {
+      pinFails = 0;
+      resetPasscode();
+      enterFullscreen();
+      show("home");
+    }
+
+    function failPasscode() {
+      pinFails += 1;
+      pinBuf = "";
+      updatePassDots();
+      const err = document.getElementById("pass-err");
+      const hint = document.getElementById("pass-hint");
+      const dots = document.getElementById("pass-dots");
+      if (err) err.textContent = "암호가 올바르지 않습니다.";
+      if (dots) {
+        dots.classList.remove("shake");
+        void dots.offsetWidth;
+        dots.classList.add("shake");
+      }
+      if (pinFails >= 3 && hint) {
+        const pack = PHONES[currentPhone];
+        hint.textContent = "힌트: " + (pack && pack.pinHint ? pack.pinHint : "");
+        hint.classList.add("on");
+      }
+    }
+
+    function submitPasscode() {
+      const expected = phonePin();
+      if (!expected) return;
+      if (pinBuf === expected) {
+        unlockPhone();
+        return;
+      }
+      failPasscode();
+    }
+
+    function openFromLock() {
+      if (phonePin()) {
+        showPasscode();
+        return;
+      }
+      unlockPhone();
+    }
 
     PHONES.minsu.chats = {
       dohyun: [
@@ -880,19 +1065,18 @@
     PHONES.jaehyun.chats = {
       haneul: [
         { day: "📅 2026년 8월 17일 목요일" },
-        { from: "haneul", text: "오늘 밤에 잠깐 볼 수 있어?", time: "22:08" },
-        { me: true, text: "나중에", time: "22:31" },
-        { me: true, text: "우리 그만하자", time: "23:14" },
-        { from: "haneul", text: "...뭐라고?", time: "23:15" },
-        { from: "haneul", text: "지금 카톡으로 헤어지자는 거야?", time: "23:15" },
-        { me: true, text: "미안해. 만나서 얘기할 자신이 없어.", time: "23:18" },
-        { from: "haneul", text: "3년이나… 카톡 한 통으로?", time: "23:19" },
-        { me: true, text: "미안", time: "23:22" },
-        { day: "📅 2026년 8월 18일 화요일" },
-        { from: "haneul", text: "지금 창고 앞이야", time: "12:27" },
-        { me: true, text: "왜", time: "12:27" },
-        { from: "haneul", text: "물건만 두고 감", time: "12:28" },
-        { me: true, text: "ㅇㅋ 문 열어놔 3분", time: "12:28" }
+        { me: true, text: "우리 그만하자.", time: "23:03" },
+        { me: true, text: "미안해. 만나서 얘기할 자신이 없어. 이유는 지금 설명하기 어렵다.", time: "23:03" },
+        { from: "haneul", text: "갑자기 이게 무슨 말이야? 3년을 만나고 이렇게 끝내?", time: "23:05" },
+        { me: true, text: "미안해.", time: "23:05" },
+        { from: "haneul", text: "적어도 내일은 만나서 얘기하자", time: "23:05" },
+        { from: "haneul", text: "전화라도 받아줘", time: "23:06" },
+        { from: "haneul", text: "재현아 제발", time: "23:07" },
+        { day: "📅 2026년 8월 18일 금요일" },
+        { from: "haneul", text: "미안하다는 말만으로 끝낼 거야?", time: "00:11" },
+        { from: "haneul", text: "나한테 뭔 잘못을 했는지 말해줘야지", time: "00:12" },
+        { from: "haneul", text: "잠수 탈 거면 대체 왜 사귀었어", time: "00:13" },
+        { from: "haneul", text: "읽고도 답 안 할 거면 차단해. 기다리기 지쳤어", time: "00:15" }
       ],
       jieun: [
         { day: "📅 2026년 8월 16일 토요일" },
@@ -954,7 +1138,7 @@
 <p>채팅 목록의 <b>정하늘</b>에 미전송 문장이 남아 있습니다. 「하늘아, 나 할 말 있어.」 민수가 쓴 것이 맞지만, 카드상 끝까지 인정하지 않습니다. 자백문이 아닙니다.</p>
 <p>바퀴벌레 톡과 공감 말투는 짝사랑을 유추하는 단서입니다. 연애·창고·가방을 먼저 말하지 않습니다. <b>박도현</b>만 민수를 형으로 따르며 맞장구칩니다.</p>`,
       jaehyun: `<p>이 휴대폰은 <b>김재현</b>(재정부·29)의 압수 증거입니다. 앱 이름은 카카오톡을 흉내 낸 마카오톡입니다.</p>
-<p><b>정하늘</b> 대화에는 사흘 전(8/17) 이별 통보와 8/18 창고 「문 열어놔 3분」이 함께 남아 있습니다. 후자는 공모처럼 보이지만 실제 범행은 12:30 창고 앞 사각지대입니다.</p>
+<p><b>정하늘</b> 대화에는 사흘 전 밤 이별 통보와 하늘의 미답 메시지가 남아 있습니다. 재현이 차단한 뒤 「대화가 불가능한 상태」입니다. 비밀연애·이별은 후반 공개 단서입니다.</p>
 <p><b>한지은</b> 대화는 공동 집계·서명 알리바이를 강화합니다. 12:28까지 다섯 봉투·감사헌금 200만 원 확인 내용이 핵심입니다.</p>
 <p><b>공준혁</b>은 개인 금전 문제로 김재현을 의심하게 만드는 허위 단서입니다.</p>`
     };
@@ -981,14 +1165,72 @@
       if (roomBack) roomBack.textContent = "‹ " + (pack.roomBackCount != null ? pack.roomBackCount : 4);
       const del = document.getElementById("album-deleted");
       if (del) del.style.display = pack.deletedPhoto ? "" : "none";
+      pinFails = 0;
+      resetPasscode();
       setGmNotes(id);
       renderChats();
       renderFriends();
       show("lock");
     }
 
+    const HUB_FREE_PHONE = "minsu";
+    const HUB_PHONE_PW = "2042";
+    let pendingHubPhone = "";
+
+    function isHubLockedPhone(id) {
+      return !!id && id !== HUB_FREE_PHONE;
+    }
+
+    function openPhone(id) {
+      closeHubGate();
+      const url = new URL(location.href);
+      url.searchParams.set("p", id);
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+      document.documentElement.className = "phone";
+      document.title = "마카오톡";
+      loadPhone(id);
+    }
+
+    function openHubGate(id) {
+      const person = CAST_MAP[id];
+      if (!person) return;
+      pendingHubPhone = id;
+      const copy = document.getElementById("hub-gate-copy");
+      const pw = document.getElementById("hub-gate-pw");
+      const err = document.getElementById("hub-gate-err");
+      if (copy) copy.textContent = person.name + " 휴대폰은 진행자 비밀번호가 필요합니다.";
+      if (pw) pw.value = "";
+      if (err) err.classList.remove("on");
+      document.getElementById("hub-gate").classList.add("on");
+      if (pw) setTimeout(() => pw.focus(), 50);
+    }
+
+    function closeHubGate() {
+      pendingHubPhone = "";
+      const gate = document.getElementById("hub-gate");
+      const pw = document.getElementById("hub-gate-pw");
+      const err = document.getElementById("hub-gate-err");
+      if (gate) gate.classList.remove("on");
+      if (pw) pw.value = "";
+      if (err) err.classList.remove("on");
+    }
+
+    function tryHubGate() {
+      const pw = document.getElementById("hub-gate-pw");
+      const err = document.getElementById("hub-gate-err");
+      if (!pw || !err || !pendingHubPhone) return;
+      if (pw.value.trim() === HUB_PHONE_PW) {
+        const id = pendingHubPhone;
+        sessionStorage.setItem("phoneUnlock:" + id, "1");
+        openPhone(id);
+        return;
+      }
+      err.classList.add("on");
+    }
+
     function goHub() {
       sessionStorage.removeItem("activePhone");
+      closeHubGate();
       document.documentElement.className = "hub";
       document.title = "사라진 헌금함";
       renderHub();
@@ -1020,15 +1262,16 @@
       const composer = document.getElementById("composer");
       if (kb) kb.classList.remove("on");
       if (composer) composer.classList.remove("kb-on");
-      const light = id === "home" || id === "lock" || id === "photoview";
+      const light = id === "home" || id === "lock" || id === "passcode" || id === "photoview";
       document.getElementById("device").classList.toggle("light-home", light);
     }
 
     function goHome() {
       if (document.getElementById("v-lock").classList.contains("on")) {
-        show("home");
+        openFromLock();
         return;
       }
+      if (document.getElementById("v-passcode").classList.contains("on")) return;
       if (document.getElementById("v-home").classList.contains("on")) return;
       show("home");
     }
@@ -1132,7 +1375,15 @@
       });
       const box = document.getElementById("msgs");
       box.innerHTML = html;
-      setComposer(drafts[id] || "");
+      const pack = PHONES[currentPhone] || {};
+      const blocked = pack.blockedRooms && pack.blockedRooms[id];
+      const composer = document.getElementById("composer");
+      const kb = document.getElementById("kb");
+      const blockedBar = document.getElementById("room-blocked");
+      if (composer) composer.style.display = blocked ? "none" : "";
+      if (kb) kb.style.display = blocked ? "none" : "";
+      if (blockedBar) blockedBar.classList.toggle("on", !!blocked);
+      if (!blocked) setComposer(drafts[id] || "");
       show("room");
       requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
     }
@@ -1145,8 +1396,29 @@
 
     document.getElementById("v-lock").addEventListener("click", (e) => {
       e.stopPropagation();
-      enterFullscreen();
-      show("home");
+      openFromLock();
+    });
+    document.getElementById("pass-pad").addEventListener("click", (e) => {
+      const key = e.target.closest("[data-pin]");
+      if (key) {
+        e.preventDefault();
+        if (pinBuf.length >= 4) return;
+        pinBuf += key.dataset.pin;
+        updatePassDots();
+        if (pinBuf.length === 4) submitPasscode();
+        return;
+      }
+      if (e.target.closest("#pass-del")) {
+        e.preventDefault();
+        pinBuf = pinBuf.slice(0, -1);
+        updatePassDots();
+        return;
+      }
+      if (e.target.closest("#pass-cancel")) {
+        e.preventDefault();
+        resetPasscode();
+        show("lock");
+      }
     });
     document.getElementById("home-bar").addEventListener("click", (e) => {
       e.preventDefault();
@@ -1269,15 +1541,35 @@
       const box = document.getElementById("hub-list");
       if (!box) return;
       box.innerHTML = CAST.map((c) => {
-        return `<a class="hub-card" href="?p=${c.id}">
-          ${avHtml(c)}
+        const inner = `${avHtml(c)}
           <span><b>${c.name}</b><span>${c.role} · ${c.age}세</span></span>
-          <span class="hub-go">›</span>
-        </a>`;
+          <span class="hub-go">›</span>`;
+        if (c.id === HUB_FREE_PHONE) {
+          return `<a class="hub-card" href="?p=${c.id}">${inner}</a>`;
+        }
+        return `<button class="hub-card" type="button" data-hub-lock="${c.id}">${inner}</button>`;
       }).join("");
     }
 
     renderHub();
+    document.getElementById("hub-list").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-hub-lock]");
+      if (!card) return;
+      e.preventDefault();
+      openHubGate(card.dataset.hubLock);
+    });
+    document.getElementById("hub-gate-ok").addEventListener("click", tryHubGate);
+    document.getElementById("hub-gate-cancel").addEventListener("click", () => {
+      closeHubGate();
+      const url = new URL(location.href);
+      if (url.searchParams.get("p") && url.searchParams.get("p") !== HUB_FREE_PHONE) {
+        url.searchParams.delete("p");
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+      }
+    });
+    document.getElementById("hub-gate-pw").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryHubGate();
+    });
 
     function guardHubAccess() {
       const pid = new URLSearchParams(location.search).get("p");
@@ -1298,9 +1590,15 @@
 
     const pid = new URLSearchParams(location.search).get("p");
     if (pid && CAST_MAP[pid]) {
-      document.documentElement.className = "phone";
-      document.title = "마카오톡";
-      loadPhone(pid);
+      if (isHubLockedPhone(pid) && sessionStorage.getItem("phoneUnlock:" + pid) !== "1") {
+        document.documentElement.className = "hub";
+        document.title = "사라진 헌금함";
+        openHubGate(pid);
+      } else {
+        document.documentElement.className = "phone";
+        document.title = "마카오톡";
+        loadPhone(pid);
+      }
     } else if (guardHubAccess()) {
       /* redirected to locked phone */
     } else {
